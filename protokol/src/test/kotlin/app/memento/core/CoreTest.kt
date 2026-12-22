@@ -48,7 +48,7 @@ class CoreTest {
             "TR33 0006 1005 1978 6457 8413 26", "kart 4543 1234 5678 9012", "4543-1234-5678-9012",
             "sk-ant-api03-abcdefghijklmnop", "ghp_abcdefghijklmnopqrstuvwxyz0123456789", "AKIAIOSFODNN7EXAMPLE",
             "-----BEGIN OPENSSH PRIVATE KEY-----", "Windows: ABCDE-12345-FGHIJ-67890-KLMNO",
-            "ABCD-1234-EFGH-5678", "1234-5678-9012-ABCD", "password: x", "PIN 4829", "pin kodu: 4829", "CVV 123", "api_key=abcdef123456", "API anahtarı: abcdef123456",
+            "ABCD-1234-EFGH-5678", "1234-5678-9012-ABCD", "Ödeme TR33 0006 1005 1978 6457 8413 26", "Kart: 4543 1234 5678 9012", "password: x", "PIN 4829", "pin kodu: 4829", "CVV 123", "api_key=abcdef123456", "API anahtarı: abcdef123456",
             "Authorization: Bearer abcdefghijklmnop123", "Amex 3782 822463 10005",
         ).forEach { assertTrue(Privacy.isSensitive(it), it) }
         listOf(
@@ -121,5 +121,14 @@ class CoreTest {
         assertEquals("""{"baslik":"Yedek","zaman":"$z","tekrar":"aylik","ayGunu":31}""", veri(Reminders.record("y", "Yedek", t0, Reminders.Repeat.Monthly(31), zone = ist)))
         assertEquals("""{"baslik":"Aşı","zaman":"$z","tekrar":"yok"}""", veri(Reminders.record("a", "Aşı", t0, zone = ist)))
         assertFailsWith<IllegalArgumentException> { Reminders.Repeat.EveryDays(0) }
+    }
+
+    @Test
+    fun paketOzetiVeKimlikler() {
+        fun not(k: String, m: String) = Envelope.record("not", k) { put("metin", m) }
+        val p = Envelope.pack(Source("pati", "Pati"), listOf(not("a", "Kum temizlendi"), not("b", "şifre 1"), not("c", "Mama")), 0, limit = 1)
+        assertEquals(setOf("a"), p.ids)
+        assertEquals("1 kayıt açıldı. 1 kayıt sığmadı, yeniden gönder. 1 kayıt şifre, IBAN, kart ya da anahtar içerdiği için telefonda kaldı.", p.message("açıldı"))
+        assertEquals("Gönderilecek kayıt yok.", Envelope.pack(Source("pati", "Pati"), emptyList(), 0).message("açıldı"))
     }
 }

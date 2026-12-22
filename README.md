@@ -44,13 +44,12 @@ Kök `build.gradle.kts`'de `com.android.library` eklentisi de tanımlı olmalı 
 val kaynak = Source("mutfak", "Mutfak", BuildConfig.VERSION_NAME)
 val kayit = Envelope.record("not", "tarif-12", Envelope.isoAt(System.currentTimeMillis())) { put("metin", "Mercimek pişti") }
 
-val p = Envelope.packForLink(adres, kaynak, listOf(kayit), System.currentTimeMillis())
-p.json?.let { MementoSend.open(ctx, adres, it) || MementoSend.share(ctx, "Mutfak: 1 kayıt", it) }
-if (p.blocked.isNotEmpty()) { /* "1 kayıt şifre/IBAN/kart içerdiği için telefonda kaldı" */ }
+val s = MementoSend.send(ctx, adres, kaynak, listOf(kayit), System.currentTimeMillis())
+// s.ids: yola çıkanlar ("gönderildi" diye işaretle), s.message: kullanıcıya göster
 
 // Pusula'ya hatırlatma (Pusula onay ister):
 val h = Reminders.record("sut", "Süt al", yarin1815, Reminders.Repeat.EveryDays(7))
-Envelope.pack(kaynak, listOf(h), System.currentTimeMillis()).json?.let { MementoSend.toPusula(ctx, it) }
+MementoSend.remind(ctx, kaynak, listOf(h), System.currentTimeMillis())
 ```
 
 ## Çekmek ve güncellemek

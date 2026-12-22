@@ -67,6 +67,15 @@ object Envelope {
      */
     class Packet(val json: String?, val records: List<JsonObject>, val blocked: List<JsonObject>, val rest: Int) {
         val isEmpty get() = json == null
+        /** Zarfa giren kayıtların kimlikleri; uygulama yalnız bunları "gönderildi" diye işaretler. */
+        val ids: Set<String> get() = records.mapTo(LinkedHashSet()) { (it["kimlik"] as JsonPrimitive).content }
+
+        /** Kullanıcıya gösterilecek özet. [done]: paket gerçekten yola çıktıysa ne olduğu, ör. "Memento'da açıldı". */
+        fun message(done: String): String = listOfNotNull(
+            if (json == null) null else "${records.size} kayıt $done.",
+            if (rest > 0) "$rest kayıt sığmadı, yeniden gönder." else null,
+            if (blocked.isNotEmpty()) "${blocked.size} kayıt şifre, IBAN, kart ya da anahtar içerdiği için telefonda kaldı." else null,
+        ).joinToString(" ").ifEmpty { "Gönderilecek kayıt yok." }
     }
 
     /** İlk [limit] kaydı paketler. S4 kayıtlar hiçbir zaman zarfa girmez; zarf üretmenin başka yolu yoktur. */
