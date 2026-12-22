@@ -36,7 +36,10 @@ object MementoSend {
     fun toPusula(ctx: Context, json: String): Boolean =
         start(ctx, Intent(Reminders.PUSULA_ACTION).setPackage(Reminders.PUSULA_PACKAGE).putExtra(Intent.EXTRA_TEXT, json))
 
-    /** Sonuç: [ids] yola çıkan kayıtlar (hata olduysa boş), [message] kullanıcıya gösterilecek cümle. */
+    /**
+     * Sonuç: [ids] yola çıkan kayıtlar (hata olduysa boş), [message] kullanıcıya gösterilecek cümle.
+     * Yola çıkmak alınmak değildir: kayıtlar [GonderimOnayi] "Evet" deyince gönderildi sayılır.
+     */
     class Sent(val ids: Set<String>, val message: String)
 
     /** Bekleyen kayıtları yollar: sığdığı kadarı bağlantıyla, tek kayıt bile sığmıyorsa ya da tarayıcı yoksa Paylaş menüsüyle. */
