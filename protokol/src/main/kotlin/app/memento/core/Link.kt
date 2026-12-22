@@ -22,7 +22,7 @@ object Link {
 
     fun fits(base: String, json: String): Boolean = url(base, json).length <= MAX_URL
 
-    /** Üstte insanın okuyacağı özet, altta Memento'nun okuyacağı satır. */
+    /** Üstte insanın okuyacağı özet, altta Memento'nun okuyacağı satır. S4 içeren özet hiç yazılmaz. */
     fun shareText(summary: String, json: String): String =
-        (if (summary.isBlank()) "" else summary.trim() + "\n\n") + SHARE_PREFIX + encode(json)
+        (if (summary.isBlank() || Privacy.isSensitive(summary)) "" else summary.trim() + "\n\n") + SHARE_PREFIX + encode(json)
 }

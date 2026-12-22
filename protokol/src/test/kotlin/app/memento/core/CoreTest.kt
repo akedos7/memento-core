@@ -108,6 +108,7 @@ class CoreTest {
         val line = Link.shareText("Özet\n", json).lines()
         assertEquals(listOf("Özet", ""), line.take(2))
         assertEquals(json, Link.decode(line.last().removePrefix(Link.SHARE_PREFIX)))
+        assertTrue(Link.shareText("dolap şifresi 4821", json).startsWith(Link.SHARE_PREFIX))
     }
 
     @Test fun reminderRecords() {
