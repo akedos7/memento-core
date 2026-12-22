@@ -48,10 +48,13 @@ class CoreTest {
             "TR33 0006 1005 1978 6457 8413 26", "kart 4543 1234 5678 9012", "4543-1234-5678-9012",
             "sk-ant-api03-abcdefghijklmnop", "ghp_abcdefghijklmnopqrstuvwxyz0123456789", "AKIAIOSFODNN7EXAMPLE",
             "-----BEGIN OPENSSH PRIVATE KEY-----", "Windows: ABCDE-12345-FGHIJ-67890-KLMNO",
+            "ABCD-1234-EFGH-5678", "1234-5678-9012-ABCD", "password: x", "PIN 4829", "pin kodu: 4829", "CVV 123", "api_key=abcdef123456", "API anahtarı: abcdef123456",
+            "Authorization: Bearer abcdefghijklmnop123", "Amex 3782 822463 10005",
         ).forEach { assertTrue(Privacy.isSensitive(it), it) }
         listOf(
             "Faturayı öde 1250 TL", "Deşifre metni oku", "Seri no: C02XK1ABJGH5", "Sipariş 123456789012345", "risk-yok bir not",
-            "Yumurta, peynir · 350 kcal", "2026-12-24T20:00:00+03:00",
+            "Yumurta, peynir · 350 kcal", "Sipariş 378282246310006", "Pinterest 2024 fikirleri", "GPIO pin 5", "password değiştir",
+            "low key: hüzünlü", "Anahtar: kullanacağım tonlar", "8F14E45F-CEEA-467F-A9C5-1B2C3D4E5F60", "Anahtar kelime: yaz", "araba anahtarını al", "2026-12-24T20:00:00+03:00",
         ).forEach { assertFalse(Privacy.isSensitive(it), it) }
     }
 
