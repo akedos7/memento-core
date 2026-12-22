@@ -4,8 +4,11 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import app.memento.core.Envelope
 import app.memento.core.Link
 import app.memento.core.Reminders
+import app.memento.core.Source
+import kotlinx.serialization.json.JsonObject
 
 /** Zarfı telefondan çıkaran yollar. Hepsi hazır zarf alır; zarf yalnız `Envelope` ile üretilir (S4 orada süzülür). */
 object MementoSend {
@@ -32,6 +35,40 @@ object MementoSend {
     /** Hatırlatma zarfını Pusula'ya verir; Pusula onay ister. Pusula kurulu değilse ya da içe alma desteği yoksa false. */
     fun toPusula(ctx: Context, json: String): Boolean =
         start(ctx, Intent(Reminders.PUSULA_ACTION).setPackage(Reminders.PUSULA_PACKAGE).putExtra(Intent.EXTRA_TEXT, json))
+
+    /** Sonuç: [ids] yola çıkan kayıtlar (hata olduysa boş), [message] kullanıcıya gösterilecek cümle. */
+    class Sent(val ids: Set<String>, val message: String)
+
+    /** Bekleyen kayıtları yollar: sığdığı kadarı bağlantıyla, tek kayıt bile sığmıyorsa ya da tarayıcı yoksa Paylaş menüsüyle. */
+    fun send(ctx: Context, base: String, source: Source, records: List<JsonObject>, now: Long): Sent {
+        val p = Envelope.packForLink(base, source, records, now)
+        val json = p.json
+        if (json != null && open(ctx, base, json)) return Sent(p.ids, p.message("Memento'da açıldı; almak için orada onay ver"))
+        return shareAll(ctx, source, records, now)
+    }
+
+    /** Kayıtları Paylaş menüsüyle yollar (en çok 500). */
+    fun shareAll(ctx: Context, source: Source, records: List<JsonObject>, now: Long): Sent {
+        val p = Envelope.pack(source, records, now)
+        val json = p.json ?: return Sent(emptySet(), p.message(""))
+        if (!share(ctx, "${source.name}: ${p.records.size} kayıt", json)) return Sent(emptySet(), "Paylaş menüsü açılamadı.")
+        return Sent(p.ids, p.message("paylaşıldı"))
+    }
+
+    /** Kayıtları Memento dosyasına yazar (en çok 500). */
+    fun export(ctx: Context, uri: Uri, source: Source, records: List<JsonObject>, now: Long): Sent {
+        val p = Envelope.pack(source, records, now)
+        val json = p.json ?: return Sent(emptySet(), p.message(""))
+        return if (write(ctx, uri, json)) Sent(p.ids, p.message("dosyaya yazıldı")) else Sent(emptySet(), "Dosya yazılamadı.")
+    }
+
+    /** `Reminders.record` ile hazırlanan hatırlatmaları Pusula'ya verir. */
+    fun remind(ctx: Context, source: Source, reminders: List<JsonObject>, now: Long): Sent {
+        val p = Envelope.pack(source, reminders, now)
+        val json = p.json ?: return Sent(emptySet(), if (p.blocked.isEmpty()) "Pusula'ya verilecek hatırlatma yok." else p.message(""))
+        return if (toPusula(ctx, json)) Sent(p.ids, p.message("Pusula'da açıldı; eklemek için orada onay ver"))
+        else Sent(emptySet(), "Pusula açılamadı. Kurulu ve güncel olduğundan emin ol.")
+    }
 
     private fun start(ctx: Context, i: Intent): Boolean = try {
         ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
