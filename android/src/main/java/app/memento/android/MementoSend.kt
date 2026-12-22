@@ -32,7 +32,7 @@ object MementoSend {
         false
     }
 
-    /** Hatırlatma zarfını Pusula'ya verir; Pusula onay ister. Pusula kurulu değilse ya da içe alma desteği yoksa false. */
+    /** Hatırlatma zarfını Azimuth'a verir; Azimuth onay ister. Azimuth kurulu değilse ya da içe alma desteği yoksa false. */
     fun toPusula(ctx: Context, json: String): Boolean =
         start(ctx, Intent(Reminders.PUSULA_ACTION).setPackage(Reminders.PUSULA_PACKAGE).putExtra(Intent.EXTRA_TEXT, json))
 
@@ -65,12 +65,12 @@ object MementoSend {
         return if (write(ctx, uri, json)) Sent(p.ids, p.message("dosyaya yazıldı")) else Sent(emptySet(), "Dosya yazılamadı.")
     }
 
-    /** `Reminders.record` ile hazırlanan hatırlatmaları Pusula'ya verir. */
+    /** `Reminders.record` ile hazırlanan hatırlatmaları Azimuth'a verir. */
     fun remind(ctx: Context, source: Source, reminders: List<JsonObject>, now: Long): Sent {
         val p = Envelope.pack(source, reminders, now)
-        val json = p.json ?: return Sent(emptySet(), if (p.blocked.isEmpty()) "Pusula'ya verilecek hatırlatma yok." else p.message(""))
-        return if (toPusula(ctx, json)) Sent(p.ids, p.message("Pusula'da açıldı; eklemek için orada onay ver"))
-        else Sent(emptySet(), "Pusula açılamadı. Kurulu ve güncel olduğundan emin ol.")
+        val json = p.json ?: return Sent(emptySet(), if (p.blocked.isEmpty()) "Azimuth'a verilecek hatırlatma yok." else p.message(""))
+        return if (toPusula(ctx, json)) Sent(p.ids, p.message("Azimuth'ta açıldı; eklemek için orada onay ver"))
+        else Sent(emptySet(), "Azimuth açılamadı. Kurulu ve güncel olduğundan emin ol.")
     }
 
     private fun start(ctx: Context, i: Intent): Boolean = try {

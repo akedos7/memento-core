@@ -20,7 +20,7 @@ import kotlin.test.assertTrue
 class CoreTest {
     private val ist = ZoneId.of("Europe/Istanbul")
     private val t0 = 1_798_131_600_000L // 2026-12-24T20:00:00+03:00
-    private val src = Source("spor", "Nabız", "0.2.0")
+    private val src = Source("spor", "Kinesis", "0.2.0")
 
     private fun note(id: String, text: String, level: String? = null) = Envelope.record("not", id, gizlilik = level) { put("metin", text) }
     private fun parse(s: String?) = Json.parseToJsonElement(assertNotNull(s)).jsonObject
@@ -30,7 +30,7 @@ class CoreTest {
     @Test fun goldenEnvelope() {
         val r = Envelope.record("beden.kilo", "2026-12-24", Envelope.isoAt(t0, ist), "S2") { put("tarih", "2026-12-24"); put("kg", 56.4) }
         assertEquals(
-            """{"tur":"memento-veri","v":1,"kaynak":{"uygulama":"spor","ad":"Nabız","surum":"0.2.0"},"zaman":"2026-12-24T20:00:00+03:00",""" +
+            """{"tur":"memento-veri","v":1,"kaynak":{"uygulama":"spor","ad":"Kinesis","surum":"0.2.0"},"zaman":"2026-12-24T20:00:00+03:00",""" +
                 """"kayitlar":[{"tur":"beden.kilo","kimlik":"2026-12-23","silindi":true},""" +
                 """{"tur":"beden.kilo","kimlik":"2026-12-24","zaman":"2026-12-24T20:00:00+03:00","gizlilik":"S2","veri":{"tarih":"2026-12-24","kg":56.4}}]}""",
             Envelope.pack(src, listOf(r, Envelope.deletion("beden.kilo", "2026-12-23")), t0, ist).json,
@@ -126,9 +126,9 @@ class CoreTest {
     @Test
     fun paketOzetiVeKimlikler() {
         fun not(k: String, m: String) = Envelope.record("not", k) { put("metin", m) }
-        val p = Envelope.pack(Source("pati", "Pati"), listOf(not("a", "Kum temizlendi"), not("b", "şifre 1"), not("c", "Mama")), 0, limit = 1)
+        val p = Envelope.pack(Source("pati", "Felid"), listOf(not("a", "Kum temizlendi"), not("b", "şifre 1"), not("c", "Mama")), 0, limit = 1)
         assertEquals(setOf("a"), p.ids)
         assertEquals("1 kayıt açıldı. 1 kayıt sığmadı, yeniden gönder. 1 kayıt şifre, IBAN, kart ya da anahtar içerdiği için telefonda kaldı.", p.message("açıldı"))
-        assertEquals("Gönderilecek kayıt yok.", Envelope.pack(Source("pati", "Pati"), emptyList(), 0).message("açıldı"))
+        assertEquals("Gönderilecek kayıt yok.", Envelope.pack(Source("pati", "Felid"), emptyList(), 0).message("açıldı"))
     }
 }
