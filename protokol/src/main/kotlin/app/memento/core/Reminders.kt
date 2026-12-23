@@ -5,8 +5,9 @@ import kotlinx.serialization.json.put
 import java.time.ZoneId
 
 /**
- * Pusula'ya hatırlatma aktarma. Pusula zarfı okur, ne ekleneceğini gösterir ve kullanıcı onaylamadan yazmaz.
- * Memento'ya hatırlatmayı Pusula gönderir; aktaran uygulama aynı kaydı Memento'ya ayrıca yollamaz, yoksa iki kez görünür.
+ * Azimuth'a hatırlatma aktarma. Azimuth zarfı okur, ne ekleneceğini gösterir ve kullanıcı onaylamadan yazmaz.
+ * Memento'ya hatırlatmayı Azimuth gönderir; aktaran uygulama aynı kaydı Memento'ya ayrıca yollamaz, yoksa iki kez görünür.
+ * Azimuth'un eski adı Pusula'dır; paketi ve intent adı değişmedi.
  */
 object Reminders {
     const val TUR = "hatirlatma"
@@ -22,7 +23,7 @@ object Reminders {
         data class EveryDays(val days: Int) : Repeat { init { require(days in 1..365) } }
     }
 
-    /** [kimlik] kalıcı olmalı: aynı kimlik yeniden gelince Pusula'daki hatırlatma güncellenir. */
+    /** [kimlik] kalıcı olmalı: aynı kimlik yeniden gelince Azimuth'taki hatırlatma güncellenir. */
     fun record(kimlik: String, baslik: String, at: Long, repeat: Repeat = Repeat.None, gizlilik: String? = null, zone: ZoneId = ZoneId.systemDefault()): JsonObject {
         val zaman = Envelope.isoAt(at, zone)
         return Envelope.record(TUR, kimlik, zaman, gizlilik) {

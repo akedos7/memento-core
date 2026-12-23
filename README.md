@@ -6,8 +6,8 @@ Veri sözleşmesinin kendisi [memento-os/PROTOKOL.md](https://github.com/akedos7
 
 | Modül | İçinde ne var |
 |---|---|
-| `:memento-protokol` (`protokol/`, saf Kotlin) | `Envelope` (zarf, 500 kayıt sınırı, silmeler önce), `Privacy` (S4 süzgeci), `Link` (`#veri=` bağlantısı ve Paylaş metni), `Reminders` (Pusula'ya hatırlatma) |
-| `:memento-android` (`android/`) | `MementoSend` (Memento'yu açma, Paylaş, dosya, Pusula'ya verme), `GonderimOnayi` ("Memento aldı mı?" sorusu), `MementoColors` ve `MementoTheme` |
+| `:memento-protokol` (`protokol/`, saf Kotlin) | `Envelope` (zarf, 500 kayıt sınırı, silmeler önce), `Privacy` (S4 süzgeci), `Link` (`#veri=` bağlantısı ve Paylaş metni), `Reminders` (Azimuth'a hatırlatma) |
+| `:memento-android` (`android/`) | `MementoSend` (Memento'yu açma, Paylaş, dosya, Azimuth'a verme), `GonderimOnayi` ("Memento aldı mı?" sorusu), `MementoColors` ve `MementoTheme` |
 
 ## Kurallar
 
@@ -16,8 +16,8 @@ Veri sözleşmesinin kendisi [memento-os/PROTOKOL.md](https://github.com/akedos7
 - `Source.app` (`spor`, `finans`, `mutfak`...) bir kez seçilir ve değişmez; değişirse Memento'da bütün kayıtlar ikinci kez oluşur.
 - Kayıt, bağlantı açılınca değil `GonderimOnayi` ile "aldı" denince gönderildi sayılır. Paylaş ya da dosyayla da çıkmış olabilecek bir kayıt silinince `silindi` yollanır.
 - `kimlik` kalıcıdır; aynı kimlik yeniden gönderilince kayıt güncellenir.
-- Hatırlatma Pusula'ya verilir, Memento'ya ayrıca gönderilmez. Memento'ya onu Pusula yollar.
-- Buraya yalnız en az iki uygulamanın kullandığı kod girer. Uygulamaya özgü süzgeç (Kese'nin banka mesajı temizliği gibi) uygulamada kalır.
+- Hatırlatma Azimuth'a verilir, Memento'ya ayrıca gönderilmez. Memento'ya onu Azimuth yollar.
+- Buraya yalnız en az iki uygulamanın kullandığı kod girer. Uygulamaya özgü süzgeç (Parity'nin banka mesajı temizliği gibi) uygulamada kalır.
 
 ## Uygulamaya bağlama
 
@@ -42,7 +42,7 @@ Kök `build.gradle.kts`'de `com.android.library` eklentisi de tanımlı olmalı 
 ## Kullanım
 
 ```kotlin
-val kaynak = Source("mutfak", "Mutfak", BuildConfig.VERSION_NAME)
+val kaynak = Source("mutfak", "Maillard", BuildConfig.VERSION_NAME)
 val kayit = Envelope.record("not", "tarif-12", Envelope.isoAt(System.currentTimeMillis())) { put("metin", "Mercimek pişti") }
 
 val s = MementoSend.send(ctx, adres, kaynak, listOf(kayit), System.currentTimeMillis())
@@ -52,7 +52,7 @@ if (s.ids.isNotEmpty()) giden = ArrayList(s.ids)
 // Ekranın kökünde: yalnız "Evet" denince gönderildi diye işaretle.
 GonderimOnayi(giden, onKapat = { giden = null }) { ids -> isaretle(ids) }
 
-// Pusula'ya hatırlatma (Pusula onay ister):
+// Azimuth'a hatırlatma (Azimuth onay ister; paketi ve intent adı eski `app.pusula` olarak kalır):
 val h = Reminders.record("sut", "Süt al", yarin1815, Reminders.Repeat.EveryDays(7))
 MementoSend.remind(ctx, kaynak, listOf(h), System.currentTimeMillis())
 ```
