@@ -147,6 +147,16 @@ object MementoKutu {
         }
     }
 
+    /** Memento eski bir yedeğe döndüyse: bütün kayıtlar yeniden gider. Memento'da silinenler geri gelmez. */
+    fun bastanGonder(ctx: Context) {
+        val app = ctx.applicationContext
+        durum = Durum("Gönderiliyor…", surum = durum.surum)
+        sirada.execute {
+            KutuDefteri.oku(dosya(app)).copy(giden = emptyMap()).yaz(dosya(app))
+            calistir(app)
+        }
+    }
+
     internal fun gidenler(ctx: Context, kayitlar: List<JsonObject>): Set<String> =
         dosya(ctx).takeIf { it.exists() }?.let { KutuDefteri.oku(it).gidenler(kayitlar) }.orEmpty()
 

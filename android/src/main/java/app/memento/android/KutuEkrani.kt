@@ -28,6 +28,7 @@ fun KutuAyari(metin: Color, soluk: Color, vurgu: Color, modifier: Modifier = Mod
     val ctx = LocalContext.current
     var acik by remember { mutableStateOf(MementoKutu.acik(ctx)) }
     val durum = MementoKutu.durum
+    val calisiyor = remember(durum) { MementoKutu.calisiyor(ctx) }
     LaunchedEffect(Unit) { MementoKutu.simdi(ctx) }
     Column(modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
@@ -39,6 +40,7 @@ fun KutuAyari(metin: Color, soluk: Color, vurgu: Color, modifier: Modifier = Mod
             else "Kapalı. Kayıtlar yalnız sen gönderince gider.",
             color = soluk, fontSize = 13.sp,
         )
+        if (acik && durum.onayBekleyen == null && calisiyor) TextButton({ MementoKutu.bastanGonder(ctx) }) { Text("Hepsini baştan gönder", color = vurgu) }
         if (acik && durum.onayBekleyen != null) {
             Text(
                 "Memento'da kutuyu başka bir cihaza sen aldıysan ya da Memento'yu yeniden kurduysan onayla. Yapmadıysan onaylama.",
