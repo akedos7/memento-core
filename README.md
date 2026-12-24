@@ -7,7 +7,7 @@ Veri sözleşmesinin kendisi [memento-os/PROTOKOL.md](https://github.com/akedos7
 | Modül | İçinde ne var |
 |---|---|
 | `:memento-protokol` (`protokol/`, saf Kotlin) | `Envelope` (zarf, 500 kayıt sınırı, silmeler önce), `Privacy` (S4 süzgeci), `Link` (`#veri=` bağlantısı ve Paylaş metni), `Reminders` (Azimuth'a hatırlatma) |
-| `:memento-android` (`android/`) | `MementoSend` (Memento'yu açma, Paylaş, dosya, Azimuth'a verme), `GonderimOnayi` ("Memento aldı mı?" sorusu), `MementoColors` ve `MementoTheme` |
+| `:memento-android` (`android/`) | `MementoSend` (Memento'yu açma, Paylaş, dosya, Azimuth'a verme), `GonderimOnayi` ("Memento aldı mı?" sorusu), `MementoKutu` (kendiliğinden gönderim), `KutuAyari` ve `KutuTakip` (ekranları), `MementoColors` ve `MementoTheme` |
 
 ## Kurallar
 
@@ -56,6 +56,29 @@ GonderimOnayi(giden, onKapat = { giden = null }) { ids -> isaretle(ids) }
 val h = Reminders.record("sut", "Süt al", yarin1815, Reminders.Repeat.EveryDays(7))
 MementoSend.remind(ctx, kaynak, listOf(h), System.currentTimeMillis())
 ```
+
+## Kendiliğinden gönderim
+
+`MementoKutu` kayıtları Memento sunucusundaki kutuya bırakır (PROTOKOL.md bölüm 4.1). Uygulama yalnız bütün kayıtlarını verir; neyin değiştiğini `KutuDefteri` bulur. Modül `INTERNET` iznini kendisi ekler; yalnız `adres()`teki sunucuya bağlanır.
+
+```kotlin
+// Application.onCreate
+MementoKutu.kur(this, object : KutuKaynagi {
+    override val kaynak = Source("mutfak", "Maillard")
+    override fun adres(ctx: Context) = MEMENTO_URL
+    override fun kayitlar(ctx: Context) = Protocol.records(Store(ctx).goz(), onlyPending = false)
+})
+
+// Ayarlar'da aç/kapat ve son durum
+KutuAyari(metin = C.text, soluk = C.muted, vurgu = C.accent)
+
+// Ekranın kökünde: kayıt değişince gönderir, gidenleri "bekliyor"dan düşürür
+KutuTakip(bekleyen) { ids -> isaretle(ids) }
+```
+
+- `kayitlar()` silmeleri de içermeli; listeden kaybolan kayıt silinmiş sayılmaz (kayıt dosyası bozulursa Memento'yu boşaltmasın diye).
+- Kaydın içinde her çağrıda değişen bir alan (şimdiki saat gibi) olmamalı, yoksa her seferinde yeniden gider.
+- `kayitlar()` ve `yanit()` arka planda, uygulama kapalıyken de çalışır.
 
 ## Çekmek ve güncellemek
 
