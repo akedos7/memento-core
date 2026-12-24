@@ -56,6 +56,9 @@ object MementoKutu {
 
     fun acik(ctx: Context): Boolean = tercih(ctx).getBoolean("acik", true)
 
+    /** Açık ve kutuya en az bir kez kayıt bırakılmış: uygulamanın kendi otomatik gönderimine gerek yok. */
+    fun calisiyor(ctx: Context): Boolean = acik(ctx) && dosya(ctx).let { it.exists() && KutuDefteri.oku(it).sonGonderim > 0 }
+
     fun ayarla(ctx: Context, acik: Boolean) {
         tercih(ctx).edit().putBoolean("acik", acik).apply()
         val js = ctx.getSystemService(JobScheduler::class.java)
