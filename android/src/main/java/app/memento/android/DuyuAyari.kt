@@ -44,7 +44,7 @@ fun DuyuAyari(metin: Color, soluk: Color, vurgu: Color, modifier: Modifier = Mod
                     Text(i.metin, color = if (i.geriAlindi) soluk else metin, fontSize = 14.sp, textDecoration = if (i.geriAlindi) TextDecoration.LineThrough else null)
                     Text("${i.duyu} · ${MementoKutu.tarih(i.an)} · “${i.soz}”", color = soluk, fontSize = 12.sp, maxLines = 2)
                 }
-                if (!i.geriAlindi) TextButton({ kapi(ctx)?.let { DuyuKapisi.geriAl(ctx, it, i.kimlik) } }) { Text("Geri al", color = vurgu) }
+                if (i.geri != null && !i.geriAlindi) TextButton({ kapi(ctx)?.let { DuyuKapisi.geriAl(ctx, it, i.kimlik) } }) { Text("Geri al", color = vurgu) }
             }
         }
         if (!hepsi && izler.size > 5) TextButton({ hepsi = true }) { Text("Daha eskileri göster", color = vurgu) }

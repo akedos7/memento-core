@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit
 
 /** Uygulamanın yazdığı kayıt: [metin] kullanıcıya gösterilir, [geri] geri almak için [DuyuKapisi.geriAl]'a döner. */
 class DuyuSonucu(val cevap: DuyuCevabi, val geri: String? = null) {
-    constructor(metin: String, geri: String?) : this(DuyuCevabi.Yazildi(metin), geri)
+    constructor(metin: String, geri: String?) : this(DuyuCevabi.Yazildi(metin, geri != null), geri)
 }
 
 /**
@@ -59,7 +59,7 @@ abstract class DuyuKapisi : ContentProvider() {
         val i = try { DuyuIstegi.oku(metin) } catch (e: IllegalArgumentException) { return DuyuCevabi.Olmaz(e.message ?: "Okunamadı") }
         if (!acik(ctx)) return DuyuCevabi.Olmaz("Bu uygulamada duyulardan kayıt kapalı")
         // İlk cevap yolda kaybolduysa aynı istek yeniden gelir.
-        defter(ctx).bul(i.kimlik)?.let { return DuyuCevabi.Yazildi(it.metin) }
+        defter(ctx).bul(i.kimlik)?.let { return DuyuCevabi.Yazildi(it.metin, it.geri != null && !it.geriAlindi) }
         val s = try { yaz(ctx, i) } catch (e: Exception) {
             Log.w("Duyu", "Yazılamadı", e)
             return DuyuCevabi.Olmaz("Yazılamadı")
@@ -119,7 +119,7 @@ abstract class DuyuKapisi : ContentProvider() {
 
         private fun paketle(c: DuyuCevabi) = Bundle().apply {
             when (c) {
-                is DuyuCevabi.Yazildi -> { putString("sonuc", "yazildi"); putString("metin", c.metin) }
+                is DuyuCevabi.Yazildi -> { putString("sonuc", "yazildi"); putString("metin", c.metin); putBoolean("geri", c.geriAlinir) }
                 DuyuCevabi.Sor -> putString("sonuc", "sor")
                 is DuyuCevabi.Olmaz -> { putString("sonuc", "olmaz"); putString("metin", c.neden) }
                 is DuyuCevabi.Sonra -> { putString("sonuc", "sonra"); putString("metin", c.neden) }
@@ -127,7 +127,7 @@ abstract class DuyuKapisi : ContentProvider() {
         }
 
         internal fun coz(b: Bundle?): DuyuCevabi = when (b?.getString("sonuc")) {
-            "yazildi" -> DuyuCevabi.Yazildi(b.getString("metin").orEmpty())
+            "yazildi" -> DuyuCevabi.Yazildi(b.getString("metin").orEmpty(), b.getBoolean("geri"))
             "sor" -> DuyuCevabi.Sor
             "olmaz" -> DuyuCevabi.Olmaz(b.getString("metin").orEmpty())
             else -> DuyuCevabi.Sonra(b?.getString("metin") ?: "Uygulama cevap vermedi")

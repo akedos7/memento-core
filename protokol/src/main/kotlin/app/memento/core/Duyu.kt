@@ -44,7 +44,7 @@ sealed interface DuyuKaydi {
     /** Strata: [metin] içinde adı geçen cihaza bakım kaydı. */
     data class CihazBakimi(val metin: String) : DuyuKaydi
 
-    enum class Tekrar { YOK, GUNLUK, HAFTALIK, AYLIK }
+    enum class Tekrar { YOK, GUNLUK, HAFTA_ICI, HAFTA_SONU, HAFTALIK, AYLIK }
 }
 
 /**
@@ -119,8 +119,8 @@ data class DuyuIstegi(val kimlik: String, val an: Long, val duyu: String, val so
 
 /** Uygulamanın cevabı. */
 sealed interface DuyuCevabi {
-    /** [metin] kullanıcıya gösterilir: "Yarın 15:00 · Süt al". */
-    data class Yazildi(val metin: String) : DuyuCevabi
+    /** [metin] kullanıcıya gösterilir: "Yarın 15:00 · Süt al". [geriAlinir] değilse yeni bir şey yazılmadı ("Zaten kurulu"). */
+    data class Yazildi(val metin: String, val geriAlinir: Boolean = true) : DuyuCevabi
     /** Tek işaret yetmedi, kullanıcıya sorulmalı. */
     data object Sor : DuyuCevabi
     /** Bu kayıt yazılamaz; yeniden denemenin yararı yok. */
@@ -131,7 +131,7 @@ sealed interface DuyuCevabi {
 
 /** İsteğin uygulamanın kayıtlarına işlenmiş hâli. [geri]: kaydı geri almak için uygulamanın kendine bıraktığı iz. */
 class DuyuYazimi<S>(val durum: S, val cevap: DuyuCevabi, val geri: String? = null) {
-    constructor(durum: S, metin: String, geri: String?) : this(durum, DuyuCevabi.Yazildi(metin), geri)
+    constructor(durum: S, metin: String, geri: String?) : this(durum, DuyuCevabi.Yazildi(metin, geri != null), geri)
 }
 
 /** Söylenen cümlede bir adı arar: "ekmeği", "kameranın" gibi ekli hâller de tutar. */
