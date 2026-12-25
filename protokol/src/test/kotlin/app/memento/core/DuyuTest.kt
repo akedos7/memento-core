@@ -37,4 +37,14 @@ class DuyuTest {
         assertEquals(DuyuDefteri.EN_COK, (1..300).fold(DuyuDefteri()) { x, n -> x.ekle(iz("$n", "")) }.izler.size)
         assertEquals(DuyuDefteri(), DuyuDefteri.oku("bozuk"))
     }
+
+    @Test fun ekliSozlerAdiBulur() {
+        assertTrue(Sozcuk.gecer("Ekmek", "ekmeği bitirdim"))
+        assertTrue(Sozcuk.gecer("Süt", "sütümüz kalmadı"))
+        assertTrue(Sozcuk.gecer("Kaşar Peyniri", "kaşar peynirini aldım"))
+        assertTrue(Sozcuk.gecer("Kamera", "kameranın sensörünü temizledim"))
+        assertTrue(!Sozcuk.gecer("Süt", "sütlaç bitti"))
+        assertTrue(!Sozcuk.gecer("Muz", "müzik bitti"))
+        assertTrue(!Sozcuk.gecer("Tavuk Göğsü", "tavuk aldım"))
+    }
 }

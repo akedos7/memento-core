@@ -37,7 +37,7 @@ sealed interface DuyuKaydi {
     data class Alinacak(val urun: String) : DuyuKaydi
     data class Pisti(val yemek: String) : DuyuKaydi
     /** Felid. */
-    data class KediBakimi(val is_: Is) : DuyuKaydi { enum class Is { MAMA, KUM, SU } }
+    data class KediBakimi(val is_: Is) : DuyuKaydi { enum class Is { MAMA, MAMA_TAZE, KUM, SU } }
     data class KediKilosu(val kedi: String, val kg: Double) : DuyuKaydi
     /** Overtone. */
     data class Fikir(val metin: String) : DuyuKaydi
@@ -127,6 +127,41 @@ sealed interface DuyuCevabi {
     data class Olmaz(val neden: String) : DuyuCevabi
     /** Şimdi olmadı (kayıtlar kilitli gibi); istek saklanıp yeniden denenmeli. */
     data class Sonra(val neden: String) : DuyuCevabi
+}
+
+/** İsteğin uygulamanın kayıtlarına işlenmiş hâli. [geri]: kaydı geri almak için uygulamanın kendine bıraktığı iz. */
+class DuyuYazimi<S>(val durum: S, val cevap: DuyuCevabi, val geri: String? = null) {
+    constructor(durum: S, metin: String, geri: String?) : this(durum, DuyuCevabi.Yazildi(metin), geri)
+}
+
+/** Söylenen cümlede bir adı arar: "ekmeği", "kameranın" gibi ekli hâller de tutar. */
+object Sozcuk {
+    private val AYRAC = Regex("[^a-z0-9]+")
+    fun parcala(s: String) = foldTr(s).split(AYRAC).filter { it.isNotEmpty() }
+
+    /** [ad]daki her sözcük [metin]de geçiyor mu. */
+    fun gecer(ad: String, metin: String): Boolean {
+        val m = parcala(metin)
+        return parcala(ad).let { a -> a.isNotEmpty() && a.all { x -> m.any { uyar(x, it) } } }
+    }
+
+    /** [ad]daki sözcüklerden kaçı [metin]de geçiyor. */
+    fun kaci(ad: String, metin: String): Int = parcala(metin).let { m -> parcala(ad).count { x -> m.any { uyar(x, it) } } }
+
+    /** [kok], ek almış ya da son harfi yumuşamış olarak (ekmek, ekmeği) [soz]ün başı mı. */
+    fun uyar(kok: String, soz: String): Boolean {
+        if (kok == soz) return true
+        if (kok.length < 3) return false
+        val ek = when {
+            soz.startsWith(kok) -> soz.substring(kok.length)
+            kok.length > 3 && kok.last() in YUMUSAR && soz.startsWith(kok.dropLast(1)) && soz.getOrNull(kok.length - 1) == YUMUSAR[kok.last()] -> soz.substring(kok.length)
+            else -> return false
+        }
+        return EK.matches(ek)
+    }
+    private val YUMUSAR = mapOf('k' to 'g', 'p' to 'b', 't' to 'd', 'c' to 'c')
+    /** Çoğul, iyelik, durum. "sut" + "lac" ek değildir. */
+    private val EK = Regex("(l[ae]r)?(i?m|i?n|s?i|s?u|u?m|u?n)?(i?z|u?z)?(y?[aeiu]|n?[iu]n|n?[ae]|n?[iu]|n?d[ae]n?|n?t[ae]n?|y?l[ae])?")
 }
 
 /** Uygulamanın duyulardan aldığı bir kayıt. [geri] kaydı geri almak için uygulamanın kendine bıraktığı iz. */
