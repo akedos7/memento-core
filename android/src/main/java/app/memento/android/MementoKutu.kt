@@ -160,7 +160,7 @@ object MementoKutu {
     internal fun gidenler(ctx: Context, kayitlar: List<JsonObject>): Set<String> =
         dosya(ctx).takeIf { it.exists() }?.let { KutuDefteri.oku(it).gidenler(kayitlar) }.orEmpty()
 
-    private fun tarih(ms: Long) =
+    internal fun tarih(ms: Long) =
         java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale("tr", "TR")).format(java.util.Date(ms))
 }
 
