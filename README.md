@@ -6,8 +6,8 @@ Veri sözleşmesinin kendisi [memento-os/PROTOKOL.md](https://github.com/akedos7
 
 | Modül | İçinde ne var |
 |---|---|
-| `:memento-protokol` (`protokol/`, saf Kotlin) | `Envelope` (zarf, 500 kayıt sınırı, silmeler önce), `Privacy` (S4 süzgeci), `Link` (`#veri=` bağlantısı ve Paylaş metni), `Reminders` (Azimuth'a hatırlatma) |
-| `:memento-android` (`android/`) | `MementoSend` (Memento'yu açma, Paylaş, dosya, Azimuth'a verme), `GonderimOnayi` ("Memento aldı mı?" sorusu), `MementoKutu` (kendiliğinden gönderim), `KutuAyari` ve `KutuTakip` (ekranları), `MementoColors` ve `MementoTheme` |
+| `:memento-protokol` (`protokol/`, saf Kotlin) | `Envelope` (zarf, 500 kayıt sınırı, silmeler önce), `Privacy` (S4 süzgeci), `Link` (`#veri=` bağlantısı ve Paylaş metni), `Reminders` (Azimuth'a hatırlatma), `DuyuIstegi` (Doppler ve Fovea'dan gelen kayıt) |
+| `:memento-android` (`android/`) | `MementoSend` (Memento'yu açma, Paylaş, dosya, Azimuth'a verme), `GonderimOnayi` ("Memento aldı mı?" sorusu), `MementoKutu` (kendiliğinden gönderim), `KutuAyari` ve `KutuTakip` (ekranları), `DuyuKapisi` ve `DuyuAyari` (duyulardan kayıt), `MementoColors` ve `MementoTheme` |
 
 ## Kurallar
 
@@ -79,6 +79,30 @@ KutuTakip(bekleyen) { ids -> isaretle(ids) }
 - `kayitlar()` silmeleri de içermeli; listeden kaybolan kayıt silinmiş sayılmaz (kayıt dosyası bozulursa Memento'yu boşaltmasın diye).
 - Kaydın içinde her çağrıda değişen bir alan (şimdiki saat gibi) olmamalı, yoksa her seferinde yeniden gider.
 - `kayitlar()` ve `yanit()` arka planda, uygulama kapalıyken de çalışır.
+
+## Duyulardan kayıt (Doppler, Fovea)
+
+`DuyuKapisi`, aynı telefondaki Doppler'in uygulamaya kayıt yazmasını sağlar. Kaydı uygulama tutar ve Memento'ya kendisi gönderir. Uygulamaların imza anahtarları ayrı olduğu için imza izni kullanılamaz; kapı çağıranın paketini ve sertifikasını denetler.
+
+```kotlin
+class Duyular : DuyuKapisi() {
+    override fun yaz(ctx: Context, i: DuyuIstegi) = when (val k = i.kayit) {
+        is DuyuKaydi.Su -> DuyuSonucu("Su: ${k.ml} ml", geri = "su:${k.ml}")
+        else -> DuyuSonucu(DuyuCevabi.Olmaz("Bu uygulamanın işi değil"))
+    }
+    override fun geriAl(ctx: Context, geri: String): Boolean = ...
+}
+```
+
+```xml
+<provider android:name=".Duyular" android:authorities="app.mutfak.duyu" android:exported="true" />
+```
+
+- Ayarlar'da `KutuAyari`'nın altına `DuyuAyari` konur: aç/kapat, gelen kayıtlar, hangi duyudan ve hangi sözden geldikleri, "Geri al".
+- Aynı `kimlik` ikinci kez yazılmaz; bunu kapı kendisi sağlar.
+- Kayıtlarını ekranda tutan uygulama `CanliDurum` kullanır, yoksa açık ekran gelen kaydın üstüne yazar.
+- `Sor` tek işaretin yetmediğini söyler (Parity: bankadan eşi gelmemiş harcama). `Sonra` isteği Doppler'in sırasında bekletir.
+- Yeni bir `DuyuKaydi` türü eklenince eski sürümler onu "bilinmeyen tür" diye geri çevirir, bozulmaz.
 
 ## Çekmek ve güncellemek
 
