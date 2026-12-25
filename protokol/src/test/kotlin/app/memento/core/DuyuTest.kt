@@ -12,7 +12,7 @@ class DuyuTest {
         listOf(
             DuyuKaydi.Hatirlatma("Süt al", 1_800_000_100_000, DuyuKaydi.Tekrar.HAFTALIK),
             DuyuKaydi.Fren("Kulaklık", 3500.0), DuyuKaydi.Fren("Kulaklık"),
-            DuyuKaydi.Harcama(25_650, "Migros", "Market", false),
+            DuyuKaydi.Harcama(25_650, "Migros", "Market", false), DuyuKaydi.Harcama(25_650, "", "", true, nakit = true),
             DuyuKaydi.Ogun("yumurta, peynir"), DuyuKaydi.Su(250), DuyuKaydi.Kilo(78.5),
             DuyuKaydi.Set("squat", 80.0, 8, 3), DuyuKaydi.Set(null, null, 12),
             DuyuKaydi.Stok("süt", DuyuKaydi.Stok.Durum.BITTI), DuyuKaydi.Alinacak("ekmek"), DuyuKaydi.Pisti("mercimek"),

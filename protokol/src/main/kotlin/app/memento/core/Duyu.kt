@@ -24,8 +24,9 @@ sealed interface DuyuKaydi {
     data class Hatirlatma(val baslik: String, val zaman: Long, val tekrar: Tekrar = Tekrar.YOK) : DuyuKaydi
     /** Azimuth: "bunu almak istiyorum" isteği bekletilir. */
     data class Fren(val istek: String, val tutar: Double? = null) : DuyuKaydi
-    /** Parity. [onayli] değilse Parity yalnız bankadan gelen bir hareketle eşleşirse yazar, yoksa sorulmasını ister. */
-    data class Harcama(val kurus: Long, val yer: String, val kategori: String, val onayli: Boolean) : DuyuKaydi
+    /** Parity. [onayli] değilse Parity yalnız bankadan gelen bir hareketle eşleşirse yazar, yoksa sorulmasını ister.
+     * [nakit]: nakit ödendiği biliniyor, bankadan gelen hiçbir hareketin eşi olamaz. */
+    data class Harcama(val kurus: Long, val yer: String, val kategori: String, val onayli: Boolean, val nakit: Boolean = false) : DuyuKaydi
     /** Kinesis. */
     data class Ogun(val metin: String) : DuyuKaydi
     data class Su(val ml: Int) : DuyuKaydi
@@ -64,13 +65,14 @@ data class DuyuIstegi(val kimlik: String, val an: Long, val duyu: String, val so
             val o = try { Json.parseToJsonElement(metin).jsonObject } catch (e: Exception) { throw IllegalArgumentException("Okunamadı", e) }
             val i = DuyuIstegi(
                 kimlik = o.s("kimlik").also { require(it.length in 1..80) }, an = o.l("an"), duyu = o.s("duyu").take(40),
-                soz = o.s("soz").take(1_000), acik = o["acik"]?.jsonPrimitive?.contentOrNull == "true", kayit = kayit(o),
+                soz = o.s("soz").take(1_000), acik = o.evet("acik"), kayit = kayit(o),
             )
             require(!Privacy.isSensitive(i.soz)) { "Şifre, IBAN ya da kart içeriyor" }
             return i
         }
 
         private fun JsonObject.s(ad: String) = requireNotNull(this[ad]?.jsonPrimitive?.contentOrNull) { "$ad yok" }.trim()
+        private fun JsonObject.evet(ad: String) = this[ad]?.jsonPrimitive?.contentOrNull == "true"
         private fun JsonObject.metin(ad: String) = s(ad).take(500).also { require(it.isNotEmpty()) { "$ad boş" } }
         private fun JsonObject.l(ad: String) = requireNotNull(this[ad]?.jsonPrimitive?.longOrNull) { "$ad yok" }
         private fun JsonObject.n(ad: String) = requireNotNull(this[ad]?.jsonPrimitive?.intOrNull) { "$ad yok" }
@@ -82,7 +84,7 @@ data class DuyuIstegi(val kimlik: String, val an: Long, val duyu: String, val so
             when (k) {
                 is DuyuKaydi.Hatirlatma -> { tur("hatirlatma"); put("baslik", k.baslik); put("zaman", k.zaman); put("tekrar", k.tekrar.name) }
                 is DuyuKaydi.Fren -> { tur("fren"); put("istek", k.istek); k.tutar?.let { put("tutar", it) } }
-                is DuyuKaydi.Harcama -> { tur("harcama"); put("kurus", k.kurus); put("yer", k.yer); put("kategori", k.kategori); put("onayli", k.onayli) }
+                is DuyuKaydi.Harcama -> { tur("harcama"); put("kurus", k.kurus); put("yer", k.yer); put("kategori", k.kategori); put("onayli", k.onayli); put("nakit", k.nakit) }
                 is DuyuKaydi.Ogun -> { tur("ogun"); put("metin", k.metin) }
                 is DuyuKaydi.Su -> { tur("su"); put("ml", k.ml) }
                 is DuyuKaydi.Kilo -> { tur("kilo"); put("kg", k.kg) }
@@ -100,7 +102,7 @@ data class DuyuIstegi(val kimlik: String, val an: Long, val duyu: String, val so
         private fun kayit(o: JsonObject): DuyuKaydi = when (val tur = o.s("tur")) {
             "hatirlatma" -> DuyuKaydi.Hatirlatma(o.metin("baslik").take(200), o.l("zaman"), o.e("tekrar"))
             "fren" -> DuyuKaydi.Fren(o.metin("istek").take(200), o.d("tutar")?.takeIf { it > 0 })
-            "harcama" -> DuyuKaydi.Harcama(o.l("kurus").also { require(it in 1..99_999_999_99) }, o.s("yer").take(60), o.s("kategori").take(40), o["onayli"]?.jsonPrimitive?.contentOrNull == "true")
+            "harcama" -> DuyuKaydi.Harcama(o.l("kurus").also { require(it in 1..99_999_999_99) }, o.s("yer").take(60), o.s("kategori").take(40), o.evet("onayli"), o.evet("nakit"))
             "ogun" -> DuyuKaydi.Ogun(o.metin("metin"))
             "su" -> DuyuKaydi.Su(o.n("ml").also { require(it in 1..5_000) })
             "kilo" -> DuyuKaydi.Kilo(requireNotNull(o.d("kg")).also { require(it in 20.0..400.0) })
